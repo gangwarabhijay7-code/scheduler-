@@ -1,0 +1,3 @@
+# Placeholder for notification sound
+# Add a short .ogg or .mp3 file here for custom notification sounds
+# Android will look for this in res/raw/notification_sound.ogg

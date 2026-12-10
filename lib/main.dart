@@ -1,0 +1,128 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+import 'core/theme/app_theme.dart';
+import 'core/services/notification_service.dart';
+import 'core/database/database.dart';
+import 'core/providers/app_providers.dart';
+import 'features/calendar/calendar_screen.dart';
+import 'features/settings/settings_screen.dart';
+import 'features/time_blocking/time_blocking_screen.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = kIsWeb; // the Android app needs no internet permission
+  
+  // Initialize date formatting
+  await initializeDateFormatting();
+  
+  // Initialize notifications
+  await NotificationService.instance.initialize();
+  
+  // Initialize database
+  final database = AppDatabase();
+  
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+      ],
+      child: const SchedulerApp(),
+    ),
+  );
+}
+
+class SchedulerApp extends ConsumerWidget {
+  const SchedulerApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    NotificationService.enabled = ref.watch(notificationsEnabledSettingProvider).valueOrNull != 'false';
+
+    return MaterialApp(
+      title: 'Scheduler',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: switch (ref.watch(themeModeSettingProvider).valueOrNull) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en', 'US'),
+        Locale('es', 'ES'),
+        Locale('fr', 'FR'),
+        Locale('de', 'DE'),
+        Locale('ja', 'JP'),
+        Locale('ko', 'KR'),
+        Locale('zh', 'CN'),
+      ],
+      home: const MainNavigationScreen(),
+      routes: {
+        '/settings': (context) => const SettingsScreen(),
+        '/time-blocking': (context) => const TimeBlockingScreen(),
+      },
+    );
+  }
+}
+
+class MainNavigationScreen extends ConsumerStatefulWidget {
+  const MainNavigationScreen({super.key});
+
+  @override
+  ConsumerState<MainNavigationScreen> createState() => _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
+  int _selectedIndex = 0;
+  
+  final List<Widget> _screens = const [
+    CalendarScreen(),
+    TimeBlockingScreen(),
+    SettingsScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _screens,
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: 'Calendar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.schedule_outlined),
+            selectedIcon: Icon(Icons.schedule),
+            label: 'Time Blocks',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+}

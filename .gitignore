@@ -1,0 +1,57 @@
+# Flutter/Dart/Pub
+.dart_tool/
+.packages
+pubspec.lock
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated files
+*.g.dart
+*.freezed.dart
+*.gr.dart
+*.config.dart
+*.gen.dart
+
+# Build outputs
+build/
+.dart_tool/
+flutter_*.png
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.exe
+*.msi
+*.deb
+*.rpm
+*.snap
+*.app
+*.appx
+*.msix
+
+# Coverage
+coverage/
+*.lcov
+
+# Local properties
+local.properties
+
+# Secrets (never commit!)
+*.env
+secrets.dart
+api_keys.dart
+android/key.properties
+*.jks
+
+# Logs
+*.log

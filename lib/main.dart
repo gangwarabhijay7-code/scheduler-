@@ -16,25 +16,56 @@ import 'features/time_blocking/time_blocking_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = kIsWeb; // the Android app needs no internet permission
+  GoogleFonts.config.allowRuntimeFetching = kIsWeb;
   
-  // Initialize date formatting
-  await initializeDateFormatting();
-  
-  // Initialize notifications
-  await NotificationService.instance.initialize();
-  
-  // Initialize database
-  final database = AppDatabase();
-  
-  runApp(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(database),
-      ],
-      child: const SchedulerApp(),
-    ),
-  );
+  // Initialize with error handling
+  try {
+    // Initialize date formatting
+    await initializeDateFormatting();
+    
+    // Initialize notifications
+    await NotificationService.instance.initialize();
+    
+    // Initialize database
+    final database = AppDatabase();
+    
+    runApp(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(database),
+        ],
+        child: const SchedulerApp(),
+      ),
+    );
+  } catch (e, stack) {
+    // Fallback: show error screen
+    debugPrint('Initialization error: $e');
+    debugPrint('Stack: $stack');
+    runApp(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                const SizedBox(height: 16),
+                const Text('Failed to initialize app', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text(e.toString(), textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () => main(),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
 }
 
 class SchedulerApp extends ConsumerWidget {

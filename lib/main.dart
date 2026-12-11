@@ -16,7 +16,7 @@ import 'features/time_blocking/time_blocking_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = kIsWeb;
+  GoogleFonts.config.allowRuntimeFetching = true;
   
   // Initialize with error handling
   try {

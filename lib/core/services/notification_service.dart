@@ -29,9 +29,15 @@ class NotificationService {
       timeZoneName = 'UTC';
     }
     try {
-      tz.setLocalLocation(tz.getLocation(timeZoneName));
+      final location = tz.getLocation(timeZoneName);
+      tz.setLocalLocation(location);
     } catch (_) {
-      tz.setLocalLocation(tz.getLocation('UTC'));
+      try {
+        tz.setLocalLocation(tz.getLocation('UTC'));
+      } catch (_) {
+        // Last resort - use default location
+        tz.setLocalLocation(tz.local);
+      }
     }
 
     // Android initialization settings

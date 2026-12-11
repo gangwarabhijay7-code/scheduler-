@@ -1,0 +1,74 @@
+name: scheduler
+description: A cross-platform scheduling app with calendar views, time blocking, and reminders
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  
+  # State management
+  flutter_riverpod: ^2.4.9
+  riverpod_annotation: ^2.3.3
+  
+  # Calendar
+  table_calendar: ^3.0.9
+  flutter_calendar_carousel: ^2.3.0
+  
+  # Local database
+  drift: ^2.14.0
+  sqlite3_flutter_libs: ^0.5.18
+  path_provider: ^2.1.1
+  path: ^1.8.3
+  
+  # Notifications
+  flutter_local_notifications: ^17.2.2
+  timezone: ^0.9.2
+  flutter_timezone: ^4.1.1
+  
+  # Date/time handling
+  intl: ^0.19.0
+  # chrono: ^2.0.0  # Not available, using intl instead
+  
+  # UI
+  google_fonts: ^6.1.0
+  flutter_animate: ^4.4.0
+  shimmer: ^3.0.0
+  flutter_slidable: ^3.0.1
+  
+  # Utilities
+  uuid: ^4.2.1
+  collection: ^1.18.0
+  equatable: ^2.0.5
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.8.1
+  url_launcher: ^6.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+  build_runner: ^2.4.7
+  riverpod_generator: ^2.3.9
+  drift_dev: ^2.14.0
+  freezed: ^2.4.5
+  json_serializable: ^6.7.1
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icons/app_icon.png"
+  adaptive_icon_background: "#6366F1"
+  adaptive_icon_foreground: "assets/icons/app_icon_fg.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icons/

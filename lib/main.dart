@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/theme/app_theme.dart';
@@ -14,21 +13,21 @@ import 'features/calendar/calendar_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/time_blocking/time_blocking_screen.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = true;
-  
-  // Initialize with error handling
+  GoogleFonts.config.allowRuntimeFetching = kIsWeb; // the Android app needs no internet permission
+
+  // Show errors on screen instead of a blank or grey page
+  ErrorWidget.builder = (details) => _ErrorPage(details.exceptionAsString());
+  WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+    debugPrint('Unhandled error: $error\n$stack');
+    return true;
+  };
+
   try {
-    // Initialize date formatting
     await initializeDateFormatting();
-    
-    // Initialize notifications
-    await NotificationService.instance.initialize();
-    
-    // Initialize database
     final database = AppDatabase();
-    
+
     runApp(
       ProviderScope(
         overrides: [
@@ -37,34 +36,41 @@ void main() async {
         child: const SchedulerApp(),
       ),
     );
-  } catch (e, stack) {
-    // Fallback: show error screen
-    debugPrint('Initialization error: $e');
-    debugPrint('Stack: $stack');
-    runApp(MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                const SizedBox(height: 16),
-                const Text('Failed to initialize app', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Text(e.toString(), textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () => main(),
-                  child: const Text('Retry'),
-                ),
-              ],
+  } catch (e, st) {
+    runApp(_ErrorPage('$e\n\n$st'));
+    return;
+  }
+
+  // Notifications start after the first screen is up, so they can never block opening the app
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    NotificationService.instance.initialize().catchError((Object e, StackTrace st) {
+      debugPrint('Notifications unavailable: $e\n$st');
+    });
+  });
+}
+
+class _ErrorPage extends StatelessWidget {
+  const _ErrorPage(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Material(
+        color: Colors.white,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: SelectableText(
+              'Scheduler hit an error:\n\n$message',
+              style: const TextStyle(color: Colors.red, fontSize: 12),
             ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
 

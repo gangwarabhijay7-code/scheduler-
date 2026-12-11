@@ -7,6 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show Platform;
 
+/// Must be top-level (not an instance method) so Android can call it when the app is closed.
+@pragma('vm:entry-point')
+void notificationTapBackground(NotificationResponse response) {
+  debugPrint('Notification tapped in background: ${response.payload}');
+}
+
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
@@ -29,15 +35,9 @@ class NotificationService {
       timeZoneName = 'UTC';
     }
     try {
-      final location = tz.getLocation(timeZoneName);
-      tz.setLocalLocation(location);
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
     } catch (_) {
-      try {
-        tz.setLocalLocation(tz.getLocation('UTC'));
-      } catch (_) {
-        // Last resort - use default location
-        tz.setLocalLocation(tz.local);
-      }
+      tz.setLocalLocation(tz.getLocation('UTC'));
     }
 
     // Android initialization settings
@@ -86,7 +86,7 @@ class NotificationService {
     await _notifications.initialize(
       initSettings,
       onDidReceiveNotificationResponse: _onNotificationTapped,
-      onDidReceiveBackgroundNotificationResponse: _onNotificationTapped,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     // Request permissions

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A cross-platform scheduling app">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="scheduler">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>scheduler</title>
+  <link rel="manifest" href="manifest.json">
+  
+  <script src="sql.js/sql-wasm.js"></script>
+  <script>
+    // Tell sql.js that its .wasm file is in the sql.js folder
+    var loadSqlJs = window.initSqlJs;
+    window.initSqlJs = function (config) {
+      return loadSqlJs(Object.assign({}, config, {
+        locateFile: function (file) { return 'sql.js/' + file; }
+      }));
+    };
+  </script>
+  <script src="flutter.js" defer></script>
+</head>
+<body>
+  <script>
+    // Remove service workers left over from earlier builds
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(r) { r.forEach(function(w) { w.unregister(); }); });
+    }
+    window.addEventListener('load', function(ev) {
+      _flutter.loader.loadEntrypoint({
+        onEntrypointLoaded: function(engineInitializer) {
+          engineInitializer.initializeEngine().then(function(appRunner) {
+            appRunner.runApp();
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

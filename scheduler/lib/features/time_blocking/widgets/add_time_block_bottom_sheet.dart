@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -14,11 +13,13 @@ import '../../../../core/services/notification_service.dart';
 class AddTimeBlockBottomSheet extends ConsumerStatefulWidget {
   final DateTime selectedDate;
   final TimeBlock? block;
+  final DateTime? initialStart;
 
   const AddTimeBlockBottomSheet({
     super.key,
     required this.selectedDate,
     this.block,
+    this.initialStart,
   });
 
   @override
@@ -89,7 +90,7 @@ class _AddTimeBlockBottomSheetState extends ConsumerState<AddTimeBlockBottomShee
       _titleController.text = widget.block!.title;
       _descriptionController.text = widget.block!.description ?? '';
     } else {
-      _startDateTime = DateTime(selectedDay.year, selectedDay.month, selectedDay.day, 9, 0);
+      _startDateTime = widget.initialStart ?? DateTime(selectedDay.year, selectedDay.month, selectedDay.day, 9, 0);
       _endDateTime = _startDateTime.add(const Duration(hours: 1));
       ref.read(settingsDaoProvider).getSetting('default_block_duration').then((v) {
         if (mounted) setState(() => _endDateTime = _startDateTime.add(Duration(minutes: int.tryParse(v ?? '') ?? 60)));
@@ -496,7 +497,7 @@ class _AddTimeBlockBottomSheetState extends ConsumerState<AddTimeBlockBottomShee
   }
 
   Widget _buildReminderPicker() {
-    if (kIsWeb) return const Text('Reminders work on Android only.');
+    if (!remindersSupported) return const Text('Reminders are available on phones only.');
     final colors = context.colors;
     final text = context.text;
     final options = [

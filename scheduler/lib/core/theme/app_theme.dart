@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   static const Color _primaryLight = Color(0xFF6366F1);
@@ -99,7 +98,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       textTheme: textTheme,
-      fontFamily: GoogleFonts.inter().fontFamily,
+      fontFamily: 'Inter',
       scaffoldBackgroundColor: backgroundColor,
       canvasColor: surfaceColor,
       cardColor: surfaceColor,
@@ -422,7 +421,7 @@ class AppTheme {
   }
 
   static TextTheme _buildTextTheme(Brightness brightness, Color onSurface, Color onSurfaceVariant) {
-    final baseTextTheme = GoogleFonts.interTextTheme();
+    final baseTextTheme = ThemeData.light().textTheme.apply(fontFamily: 'Inter');
     
     return baseTextTheme.copyWith(
       displayLarge: baseTextTheme.displayLarge?.copyWith(

@@ -8,7 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/database/database.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/notification_service.dart';
-import 'widgets/time_block_timeline.dart';
+import 'widgets/time_chart.dart';
 import 'widgets/add_time_block_bottom_sheet.dart';
 
 class TimeBlockingScreen extends ConsumerStatefulWidget {
@@ -122,12 +122,15 @@ class _TimeBlockingScreenState extends ConsumerState<TimeBlockingScreen> with Ti
         // Timeline
         Expanded(
           child: blocksAsync.when(
-            data: (blocks) => TimeBlockTimeline(
+            data: (blocks) => TimeChart(
               date: _selectedDate,
               blocks: blocks,
               onBlockTap: _showEditTimeBlockSheet,
               onBlockComplete: _toggleBlockCompletion,
-              onBlockDelete: _deleteTimeBlock,
+              onBlockMove: _moveBlock,
+              onAddAt: (hour) => _showAddTimeBlockSheet(
+                start: DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day, hour),
+              ),
             ),
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, stack) => Center(child: Text('Error: $error')),
@@ -304,12 +307,12 @@ class _TimeBlockingScreenState extends ConsumerState<TimeBlockingScreen> with Ti
     }
   }
 
-  void _showAddTimeBlockSheet() {
+  void _showAddTimeBlockSheet({DateTime? start}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => AddTimeBlockBottomSheet(selectedDate: _selectedDate),
+      builder: (context) => AddTimeBlockBottomSheet(selectedDate: _selectedDate, initialStart: start),
     );
   }
 
@@ -323,6 +326,35 @@ class _TimeBlockingScreenState extends ConsumerState<TimeBlockingScreen> with Ti
         block: block.id.isEmpty ? null : block,
       ),
     );
+  }
+
+  Future<void> _moveBlock(TimeBlock block, DateTime start, DateTime end) async {
+    await ref.read(timeBlockDaoProvider).updateTimeBlock(
+          TimeBlocksCompanion(
+            id: Value(block.id),
+            startTime: Value(start),
+            endTime: Value(end),
+            durationMinutes: Value(end.difference(start).inMinutes),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+    if (!remindersSupported || block.isCompleted) return;
+    try {
+      // Reminders were set for the old time, so set them again for the new one
+      final saved = await ref.read(settingsDaoProvider).getSetting('reminder_${block.id}');
+      final minutes = int.tryParse(saved ?? '') ?? 15;
+      await NotificationService.instance.cancelTimeBlockReminders(block.id);
+      if (minutes >= 0) {
+        await NotificationService.instance.scheduleTimeBlockReminders(
+          blockId: block.id,
+          title: block.title,
+          blockStartTime: start,
+          remindersBefore: [Duration(minutes: minutes)],
+        );
+      }
+    } catch (e) {
+      debugPrint('Could not update reminders: $e');
+    }
   }
 
   Future<void> _toggleBlockCompletion(TimeBlock block, bool completed) async {

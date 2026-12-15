@@ -46,6 +46,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with TickerProv
     final colors = context.colors;
     final text = context.text;
     final selectedDate = ref.watch(selectedDateProvider);
+    ref.listen<DateTime>(selectedDateProvider, (previous, next) {
+      if (!DateUtils.isSameDay(next, _selectedDay)) {
+        setState(() {
+          _selectedDay = next;
+          _focusedDay = next;
+        });
+      }
+    });
     final viewMode = ref.watch(calendarViewModeProvider);
 
     return Scaffold(

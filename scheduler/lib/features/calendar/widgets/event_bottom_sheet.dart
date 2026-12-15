@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -575,7 +574,7 @@ class _EventBottomSheetState extends ConsumerState<EventBottomSheet> {
   }
 
   Widget _buildReminderPicker() {
-    if (kIsWeb) return const Text('Reminders work on Android only.');
+    if (!remindersSupported) return const Text('Reminders are available on phones only.');
     final colors = context.colors;
     final text = context.text;
     final options = [

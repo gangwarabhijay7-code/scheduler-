@@ -36,7 +36,6 @@ dependencies:
   # chrono: ^2.0.0  # Not available, using intl instead
   
   # UI
-  google_fonts: ^6.1.0
   flutter_animate: ^4.4.0
   shimmer: ^3.0.0
   flutter_slidable: ^3.0.1
@@ -47,7 +46,6 @@ dependencies:
   equatable: ^2.0.5
   freezed_annotation: ^2.4.1
   json_annotation: ^4.8.1
-  url_launcher: ^6.2.0
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +57,7 @@ dev_dependencies:
   freezed: ^2.4.5
   json_serializable: ^6.7.1
   flutter_launcher_icons: ^0.14.4
+  msix: ^3.18.0
 
 flutter_launcher_icons:
   android: true
@@ -72,3 +71,24 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+
+# Microsoft Store packaging. Fill the three PUT_..._HERE lines from Partner Center
+# (see store/MICROSOFT_STORE.md), then run make_store_package.bat
+msix_config:
+  display_name: Scheduler Easy
+  publisher_display_name: Abhijay
+  identity_name: Abhijay.schedulereasy
+  publisher: CN=74DD3E81-90D3-4060-A7D6-273FC0822B9B
+  msix_version: 1.0.0.0
+  logo_path: assets/icons/app_icon.png
+  store: true

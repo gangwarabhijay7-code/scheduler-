@@ -3,11 +3,16 @@ import 'package:flutter_local_notifications_linux/flutter_local_notifications_li
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show Platform;
 
 /// Must be top-level (not an instance method) so Android can call it when the app is closed.
+/// Reminders are only wired up for phones (Android and iOS)
+bool get remindersSupported =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
 @pragma('vm:entry-point')
 void notificationTapBackground(NotificationResponse response) {
   debugPrint('Notification tapped in background: ${response.payload}');
